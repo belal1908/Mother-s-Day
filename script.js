@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let i = 0;
-    const typingSpeed = 40; 
+    const typingSpeed = 30; 
 
     function startTyping() {
         messageContainer.innerHTML = ''; // Reset
