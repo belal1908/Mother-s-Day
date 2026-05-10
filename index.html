@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Mother's Day</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="background-animation"></div>
+    <div class="floating-petals" id="petals-container"></div>
+    
+    <!-- Customization Screen -->
+    <div class="customization-screen" id="customization-screen" style="display: none;">
+        <div class="form-container">
+            <h2>Customize Your Card</h2>
+            
+            <div class="form-group">
+                <label for="input-intro">Envelope Text:</label>
+                <input type="text" id="input-intro" placeholder="e.g. For You, Mom" value="For You, Mom">
+            </div>
+
+            <div class="form-group">
+                <label for="input-title">Card Title:</label>
+                <input type="text" id="input-title" placeholder="e.g. Happy Mother's Day" value="Happy Mother's Day">
+            </div>
+
+            <div class="form-group">
+                <label for="input-message">Main Message:</label>
+                <textarea id="input-message" rows="4">To the world, you are a mother, but to our family, you are the world. Thank you for your endless love, your unwavering support, and all the beautiful moments we share.</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="input-signoff">Sign-off:</label>
+                <input type="text" id="input-signoff" placeholder="e.g. With all my love," value="With all my love,">
+            </div>
+
+            <div class="form-group">
+                <label>Card Image:</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" id="input-image" accept="image/*" class="file-input">
+                    <label for="input-image" class="file-label">Choose an Image...</label>
+                </div>
+                <small>Leave blank to use the default watercolor bouquet.</small>
+            </div>
+
+            <button id="save-config-btn" class="open-btn">Save & Preview</button>
+        </div>
+    </div>
+
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="intro-screen" style="display: none;">
+        <div class="envelope">
+            <h2 class="envelope-text" id="display-intro">For You, Mom</h2>
+            <button class="open-btn" id="open-btn">Tap to Open</button>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card-container" id="card-container" style="display: none; opacity: 0;">
+        <div class="card" id="card">
+            <div class="card-glow" id="card-glow"></div>
+            <div class="card-image-wrapper">
+                <img src="floral_bouquet.png" alt="Card Image" class="card-image" id="display-image">
+            </div>
+            <div class="card-content">
+                <h1 class="title" id="display-title">Happy Mother's Day</h1>
+                <p class="message" id="message-container"></p>
+                <p class="sign-off" id="display-signoff" style="opacity: 0;">With all my love,</p>
+            </div>
+        </div>
+    </div>
+
+    <button id="edit-btn" class="edit-btn" title="Edit Card" style="display: none;">Edit Card</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
