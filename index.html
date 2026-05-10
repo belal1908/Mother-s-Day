@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
     <audio id="bg-music" loop>
@@ -48,7 +49,10 @@
                     <input type="file" id="input-image" accept="image/*" class="file-input">
                     <label for="input-image" class="file-label">Choose an Image...</label>
                 </div>
-                <small>Leave blank to use the default watercolor bouquet.</small>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                    <small>Leave blank to use default.</small>
+                    <button type="button" id="remove-image-btn" style="display: none; background: none; border: none; color: #d1495b; cursor: pointer; font-size: 0.85rem; text-decoration: underline; font-family: 'Poppins', sans-serif;">Remove Image</button>
+                </div>
             </div>
 
             <button id="save-config-btn" class="open-btn">Save & Preview</button>
@@ -78,8 +82,16 @@
         </div>
     </div>
 
+    <div class="action-buttons" id="action-buttons" style="opacity: 0; pointer-events: none;">
+        <button id="share-btn" class="share-btn" title="Share or Download Card">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            Share Card
+        </button>
+    </div>
+
     <button id="edit-btn" class="edit-btn" title="Edit Card" style="display: none;">Edit Card</button>
 
+    <script src="bouquet_data.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

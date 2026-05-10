@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const cardContainer = document.getElementById('card-container');
     const bgMusic = document.getElementById('bg-music');
     const editBtn = document.getElementById('edit-btn');
+    const actionButtons = document.getElementById('action-buttons');
+    const shareBtn = document.getElementById('share-btn');
     
     // Form Elements
     const inputIntro = document.getElementById('input-intro');
@@ -14,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputImage = document.getElementById('input-image');
     const saveConfigBtn = document.getElementById('save-config-btn');
     const fileLabel = document.querySelector('.file-label');
+    const removeImageBtn = document.getElementById('remove-image-btn');
 
     // Display Elements
     const displayIntro = document.getElementById('display-intro');
@@ -26,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cardGlow = document.getElementById('card-glow');
 
     let customImageDataURL = null;
+    let defaultImageDataURL = typeof defaultBouquet !== 'undefined' ? defaultBouquet : null; 
     let finalMessage = ""; // To be typed
     let typingTimeout;
 
@@ -39,16 +43,28 @@ document.addEventListener("DOMContentLoaded", () => {
     inputImage.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
             fileLabel.textContent = e.target.files[0].name;
+            removeImageBtn.style.display = 'block';
             const reader = new FileReader();
             reader.onload = (event) => {
                 customImageDataURL = event.target.result;
             };
             reader.readAsDataURL(e.target.files[0]);
         } else {
-            fileLabel.textContent = "Choose an Image...";
-            customImageDataURL = null;
+            resetImageInput();
         }
     });
+
+    // Remove Image Event
+    removeImageBtn.addEventListener('click', () => {
+        resetImageInput();
+    });
+
+    function resetImageInput() {
+        fileLabel.textContent = "Choose an Image...";
+        customImageDataURL = null;
+        inputImage.value = '';
+        removeImageBtn.style.display = 'none';
+    }
 
     // 4. Save Configuration
     saveConfigBtn.addEventListener('click', () => {
@@ -75,6 +91,8 @@ document.addEventListener("DOMContentLoaded", () => {
         introScreen.style.opacity = '1';
         introScreen.style.visibility = 'visible';
         editBtn.style.display = 'block';
+        actionButtons.style.opacity = '0';
+        actionButtons.style.pointerEvents = 'none';
         
         // Reset card state if it was previously open
         cardContainer.style.display = 'none';
@@ -104,6 +122,81 @@ document.addEventListener("DOMContentLoaded", () => {
             
         }, 1000);
     });
+
+    // Share Button Event
+    shareBtn.addEventListener('click', async () => {
+        const originalText = shareBtn.innerHTML;
+        shareBtn.innerHTML = 'Generating...';
+        shareBtn.disabled = true;
+
+        // Reset transforms for accurate capture
+        card.style.transform = 'none';
+        card.style.transition = 'none';
+
+        // Swap image src to a base64 data URL so html2canvas can render it
+        const originalSrc = displayImage.src;
+        const captureDataURL = customImageDataURL || defaultImageDataURL;
+        if (captureDataURL) displayImage.src = captureDataURL;
+
+        try {
+            const canvas = await html2canvas(card, {
+                backgroundColor: '#fff8f8',
+                scale: 2,
+                useCORS: true,
+                allowTaint: false
+            });
+
+            // Restore original src
+            displayImage.src = originalSrc;
+
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], "Mothers_Day_Card.png", { type: "image/png" });
+                
+                // Try Web Share API first
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: 'Happy Mother\'s Day',
+                            text: 'Look at this beautiful card I made for you!',
+                            files: [file]
+                        });
+                    } catch (error) {
+                        console.log('Sharing failed or was cancelled.', error);
+                        if (error.name !== 'AbortError') {
+                            downloadFile(file);
+                        }
+                    }
+                } else {
+                    // Fallback: Download the file
+                    downloadFile(file);
+                }
+                
+                resetShareBtn(originalText);
+            }, 'image/png');
+        } catch (error) {
+            displayImage.src = originalSrc; // Restore on error too
+            console.error("Error generating image", error);
+            alert("Sorry, there was an error generating the card image.");
+            resetShareBtn(originalText);
+        }
+    });
+
+    function resetShareBtn(originalText) {
+        shareBtn.innerHTML = originalText;
+        shareBtn.disabled = false;
+        card.style.transition = 'transform 0.5s ease-out';
+    }
+
+    function downloadFile(file) {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
 
     // 6. Edit Button Event
     editBtn.addEventListener('click', () => {
@@ -172,6 +265,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (config.image) {
                 customImageDataURL = config.image;
                 fileLabel.textContent = "Custom Image Loaded";
+                removeImageBtn.style.display = 'block';
+            } else {
+                resetImageInput();
             }
 
             applyConfiguration(config);
@@ -196,7 +292,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (config.image) {
             displayImage.src = config.image;
         } else {
-            displayImage.src = "floral_bouquet.png";
+            // Use base64 default bouquet if available to prevent canvas tainting
+            displayImage.src = defaultImageDataURL || "floral_bouquet.png";
         }
     }
 
@@ -221,6 +318,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 messageContainer.classList.add('typing-done');
                 setTimeout(() => {
                     displaySignoff.style.opacity = '1';
+                    actionButtons.style.opacity = '1';
+                    actionButtons.style.pointerEvents = 'auto';
                 }, 500);
             }
         }
